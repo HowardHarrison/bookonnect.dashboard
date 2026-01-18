@@ -1,14 +1,32 @@
-import { Route, Routes } from "react-router-dom"
+import { Navigate, Outlet, Route, Routes } from "react-router-dom"
 import { LogIn } from "../pages/auth/LogIn"
-import { LogOut } from "../pages/auth/LogOut"
+import { AdminLayout } from "../layouts/AdminLayout";
+import { UserManagement } from "../pages/user_management/UserManagement";
 
 export const Router = () => {
-    return(
+    const AdminProtectedRoute = () => {
+        //const adminToken = useSelector((state: RootState) => state.);
+        const adminToken = true;
+
+        if (!adminToken) {
+            return <Navigate to="/admin/sign-in" replace />;
+        }
+
+        return <Outlet />; // Renders nested routes (Dashboard, etc.)
+    };
+    return (
         <>
-        <Routes>
-            <Route path='/log-in' element={<LogIn/>} />
-            <Route path='/log-out' element={<LogOut/>} />
-        </Routes>
+            <Routes>
+                {/* Login Form */}
+                <Route path='/log-in' element={<LogIn />} />
+                {/* Dashboard */}
+                <Route element={<AdminProtectedRoute />}>
+                    <Route path="/admin/" element={<AdminLayout />}>
+                        <Route index element={<Navigate to="dashboard" replace />} />
+                        <Route path="user-management" element={<UserManagement />} />
+                    </Route>
+                </Route>
+            </Routes>
         </>
     )
 }
